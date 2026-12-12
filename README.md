@@ -1,49 +1,52 @@
 # Festivos Bizkaia
 
-Calendario iCalendar suscribible para Apple Calendar con los festivos oficiales de:
+Proyecto para generar un calendario iCalendar suscribible desde Apple Calendar con los festivos oficiales de España y Euskadi, incluyendo Bizkaia y los municipios de Bilbao y Barakaldo.
 
-- España (festivos nacionales).
-- Euskadi (festivos autonómicos).
-- Bizkaia (festivos del territorio histórico).
-- Bilbao (festivos locales).
-- Barakaldo (festivos locales).
+## Fuente de datos
 
-## Objetivo
+La fuente principal es el calendario laboral publicado por Open Data Euskadi. El conjunto oficial incluye festivos de la Comunidad Autónoma, de los Territorios Históricos y de todos los municipios vascos; publica distribuciones JSON, CSV e iCalendar. La licencia indicada en el catálogo es CC BY 4.0.
 
-Publicar un único archivo `.ics` en una URL estable mediante GitHub Pages. El calendario se actualizará automáticamente cuando las fuentes oficiales publiquen los calendarios de nuevos años.
+- [Catálogo 2027](https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2027/)
+- [API REST oficial](https://opendata.euskadi.eus/api-work-calendar/?api=work-calendar)
+- [Documentación de la API](https://opendata.euskadi.eus/api-work-calendar/)
+- [Calendario iCalendar 2027](https://opendata.euskadi.eus/contenidos/ds_eventos/calendario_laboral_2027/opendata/calendario_laboral_2027.ics)
 
-## Fuente principal
+## Criterio técnico
 
-Open Data Euskadi — Calendario laboral de Euskadi:
-
-- Catálogo: https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2027/
-- API REST oficial: https://opendata.euskadi.eus/api-work-calendar/?api=work-calendar
-- Documentación de la API: https://opendata.euskadi.eus/api-work-calendar/
-
-El conjunto de datos oficial incluye festivos de la Comunidad Autónoma, territorios históricos y municipios vascos, y se publica con frecuencia anual. La implementación debe consumir los datos oficiales y conservar la procedencia y el ámbito territorial de cada evento.
-
-## Criterios de calidad
-
-- No inventar ni calcular festivos locales a partir de calendarios de años anteriores.
-- No publicar un año como completo si faltan sus fiestas locales oficiales.
-- Distinguir claramente el ámbito de cada festivo en el título o descripción.
-- Evitar duplicados cuando una fecha sea festiva en varios ámbitos.
-- Mantener identificadores UID estables para que Apple Calendar actualice eventos existentes.
-- Usar zona horaria Europe/Madrid y eventos de día completo.
-- Registrar la fecha de última actualización y el estado de cobertura de cada año.
-
-## Publicación prevista
-
-GitHub Pages servirá el calendario desde una ruta estable, por ejemplo:
-
-`https://mochilooo.github.io/festivos-bizkaia/festivos-bizkaia.ics`
-
-Esta URL será válida cuando Pages esté habilitado y el workflow haya publicado correctamente el archivo.
+No vamos a deducir las fiestas locales por tradición ni copiar fechas de años anteriores. El calendario publicado debe conservar el ámbito de aplicación de cada evento. Antes de generar el archivo definitivo, se inspecciona el formato real del feed para identificar cómo representa municipio, territorio y ámbito general.
 
 ## Estado
 
-Repositorio inicializado. Pendiente implementar y probar el importador de la fuente oficial, el generador iCalendar, las pruebas automáticas y el despliegue en GitHub Pages.
+- [x] Repositorio creado.
+- [x] Fuente oficial identificada.
+- [x] Script inicial para inspeccionar el feed iCalendar.
+- [x] Workflow de GitHub Actions para inspección manual y mensual.
+- [ ] Verificar los campos reales de localidad y ámbito.
+- [ ] Implementar el filtrado de España, Euskadi, Bizkaia, Bilbao y Barakaldo.
+- [ ] Generar y validar el archivo `.ics`.
+- [ ] Añadir pruebas automáticas.
+- [ ] Publicar con GitHub Pages y configurar actualización automática.
 
-## Fuentes y licencia
+## Inspección
 
-Los datos de festivos se obtienen de Open Data Euskadi, Gobierno Vasco. Consultar la ficha de cada conjunto de datos para sus condiciones de reutilización y atribución.
+Ejecutar localmente:
+
+```bash
+python scripts/inspect_source.py 2027
+```
+
+O desde GitHub: **Actions → Inspect official calendar source → Run workflow**. El workflow mensual comprueba el calendario del año siguiente.
+
+El informe muestra los campos iCalendar, las ubicaciones detectadas y ejemplos de eventos. Esta inspección es un paso deliberado: evita publicar eventos municipales con un ámbito equivocado.
+
+## Publicación prevista
+
+Cuando el generador y el filtrado estén verificados, GitHub Pages publicará el calendario en:
+
+`https://mochilooo.github.io/festivos-bizkaia/festivos-bizkaia.ics`
+
+La URL no estará activa hasta completar el generador y habilitar Pages.
+
+## Atribución
+
+Datos de Open Data Euskadi, Gobierno Vasco. Licencia CC BY 4.0 según la ficha del conjunto de datos.
