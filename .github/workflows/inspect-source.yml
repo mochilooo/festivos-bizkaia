@@ -1,6 +1,8 @@
 name: Inspect official calendar source
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       year:
@@ -26,7 +28,14 @@ jobs:
       - name: Inspect official iCalendar feed
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python scripts/inspect_source.py "${{ inputs.year }}"
+            YEAR="${{ inputs.year }}"
           else
-            python scripts/inspect_source.py "$(( $(date +%Y) + 1 ))"
+            YEAR="$(( $(date +%Y) + 1 ))"
           fi
+          python scripts/inspect_source.py "$YEAR" | tee source-report.json
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-source-inspection
+          path: source-report.json
+          if-no-files-found: error
