@@ -1,0 +1,32 @@
+name: Inspect official calendar source
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Year to inspect"
+        required: true
+        default: "2027"
+  schedule:
+    - cron: "23 6 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official iCalendar feed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/inspect_source.py "${{ inputs.year }}"
+          else
+            python scripts/inspect_source.py "$(( $(date +%Y) + 1 ))"
+          fi
