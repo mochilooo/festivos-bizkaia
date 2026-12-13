@@ -10,7 +10,7 @@ UID:44a557f782d70da27cca3e77@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
-SUMMARY:Natividad del Señor
+SUMMARY:🎄 Natividad del Señor
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2026.
 CATEGORIES:General (Euskadi)
@@ -21,7 +21,7 @@ UID:176fe8040dc79203d5887cca@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
-SUMMARY:Año Nuevo
+SUMMARY:🎆 Año Nuevo
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -32,7 +32,7 @@ UID:77f31f6fd4d3704d03d2e1ce@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
-SUMMARY:Epifanía del Señor
+SUMMARY:👑 Epifanía del Señor
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -43,7 +43,7 @@ UID:26739534339b65934ff85021@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270325
 DTEND;VALUE=DATE:20270326
-SUMMARY:Jueves Santo
+SUMMARY:🕊️ Jueves Santo
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -54,7 +54,7 @@ UID:213ce04c68e9b0133796bd65@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270326
 DTEND;VALUE=DATE:20270327
-SUMMARY:Viernes Santo
+SUMMARY:✝️ Viernes Santo
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -65,7 +65,7 @@ UID:8dfed76bffe3d2499e6d4aca@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270329
 DTEND;VALUE=DATE:20270330
-SUMMARY:Lunes de Pascua de Resurrección
+SUMMARY:🐣 Lunes de Pascua de Resurrección
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -76,7 +76,7 @@ UID:878e9d8e80faeacc1bb8255e@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270501
 DTEND;VALUE=DATE:20270502
-SUMMARY:Fiesta del Trabajo
+SUMMARY:🛠️ Fiesta del Trabajo
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -87,7 +87,7 @@ UID:becb9d9b2843cc01b9b49bbc@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270716
 DTEND;VALUE=DATE:20270717
-SUMMARY:Nuestra Señora del Carmen
+SUMMARY:🌊 Nuestra Señora del Carmen
 DESCRIPTION:Ámbito: Barakaldo. Fuente: Open Data Euskadi\, calendario labo
  ral 2027.
 CATEGORIES:Barakaldo
@@ -98,7 +98,7 @@ UID:c445325ffcd765f6fd3a172a@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270731
 DTEND;VALUE=DATE:20270801
-SUMMARY:San Ignacio de Loyola
+SUMMARY:⛪ San Ignacio de Loyola
 DESCRIPTION:Ámbito: Bizkaia. Fuente: Open Data Euskadi\, calendario labora
  l 2027.
 CATEGORIES:Bizkaia
@@ -109,7 +109,7 @@ UID:6ebef077b6a91bf783660659@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20270827
 DTEND;VALUE=DATE:20270828
-SUMMARY:Viernes de la Semana Grande
+SUMMARY:🎉 Viernes de la Semana Grande
 DESCRIPTION:Ámbito: Bilbao. Fuente: Open Data Euskadi\, calendario laboral
   2027.
 CATEGORIES:Bilbao
@@ -120,7 +120,7 @@ UID:61da9a87a7f5c32aea1c8969@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20271007
 DTEND;VALUE=DATE:20271008
-SUMMARY:Aniversario Primer Gobierno de Euskadi
+SUMMARY:🏛️ Aniversario Primer Gobierno de Euskadi
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -131,7 +131,7 @@ UID:6dd2e9d027f2425202996ed4@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20271012
 DTEND;VALUE=DATE:20271013
-SUMMARY:Fiesta Nacional de España
+SUMMARY:🇪🇸 Fiesta Nacional de España
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -142,7 +142,7 @@ UID:f105205ecbc75b66f50a1731@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20271101
 DTEND;VALUE=DATE:20271102
-SUMMARY:Todos los Santos
+SUMMARY:🕯️ Todos los Santos
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -153,7 +153,7 @@ UID:5f24a1535d2299da86e8adbd@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20271206
 DTEND;VALUE=DATE:20271207
-SUMMARY:Día de la Constitución Española
+SUMMARY:📜 Día de la Constitución Española
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
@@ -164,7 +164,7 @@ UID:4cbb70f18c64d3764cf96e00@festivos-bizkaia
 DTSTAMP:20261213T144236Z
 DTSTART;VALUE=DATE:20271208
 DTEND;VALUE=DATE:20271209
-SUMMARY:Inmaculada Concepción
+SUMMARY:🕊️ Inmaculada Concepción
 DESCRIPTION:Ámbito: General (Euskadi). Fuente: Open Data Euskadi\, calenda
  rio laboral 2027.
 CATEGORIES:General (Euskadi)
