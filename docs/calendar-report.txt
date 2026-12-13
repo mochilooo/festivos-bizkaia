@@ -1,0 +1,4 @@
+Year: 2027
+Source events: 297
+Published events after deduplication: 14
+Scopes: Barakaldo, Bilbao, Bizkaia, General (Euskadi)
