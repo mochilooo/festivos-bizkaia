@@ -1,51 +1,65 @@
 # Festivos Bizkaia
 
-Proyecto para generar un calendario iCalendar suscribible desde Apple Calendar con los festivos oficiales de España y Euskadi, incluyendo Bizkaia y los municipios de Bilbao y Barakaldo.
+Calendario iCalendar suscribible desde Apple Calendar con los festivos generales de Euskadi, el festivo territorial de Bizkaia y los festivos locales de Bilbao y Barakaldo.
 
-## Fuente de datos
+## Fuente oficial
 
-La fuente principal es el calendario laboral publicado por Open Data Euskadi. El conjunto oficial incluye festivos de la Comunidad Autónoma, de los Territorios Históricos y de todos los municipios vascos; publica distribuciones JSON, CSV e iCalendar. La licencia indicada en el catálogo es CC BY 4.0.
+La fuente principal es el calendario laboral publicado por Open Data Euskadi. El conjunto oficial incluye los festivos de la Comunidad Autónoma, de los Territorios Históricos y de los municipios vascos. La licencia indicada en el catálogo es CC BY 4.0.
 
 - [Catálogo 2027](https://opendata.euskadi.eus/catalogo/-/calendario-laboral-de-euskadi-para-el-2027/)
 - [API REST oficial](https://opendata.euskadi.eus/api-work-calendar/?api=work-calendar)
 - [Documentación de la API](https://opendata.euskadi.eus/api-work-calendar/)
 - [Calendario iCalendar 2027](https://opendata.euskadi.eus/contenidos/ds_eventos/calendario_laboral_2027/opendata/calendario_laboral_2027.ics)
 
-## Criterio técnico
+## Reglas de selección y deduplicación
 
-No vamos a deducir las fiestas locales por tradición ni copiar fechas de años anteriores. El calendario publicado debe conservar el ámbito de aplicación de cada evento. Antes de generar el archivo definitivo, se inspecciona el formato real del feed para identificar cómo representa municipio, territorio y ámbito general.
+- Se incluyen los eventos generales de Euskadi, los de Bizkaia y los de Bilbao y Barakaldo.
+- Los festivos locales de otros municipios quedan excluidos.
+- Se considera duplicado un evento con la misma fecha y el mismo nombre normalizado.
+- Si ese mismo festivo aplica a más de un ámbito incluido, se publica una sola entrada y se fusionan los ámbitos en su descripción.
+- Dos festivos distintos en la misma fecha se conservan como eventos separados.
+- Cada evento es de día completo y tiene un UID estable para que Apple Calendar pueda sincronizar las actualizaciones.
 
-## Estado
+La localidad y el ámbito se leen de los campos de descripción del feed oficial, no de LOCATION (que la fuente no rellena).
 
-- [x] Repositorio creado.
-- [x] Fuente oficial identificada.
-- [x] Script inicial para inspeccionar el feed iCalendar.
-- [x] Workflow de GitHub Actions para inspección manual y mensual.
-- [ ] Verificar los campos reales de localidad y ámbito.
-- [ ] Implementar el filtrado de España, Euskadi, Bizkaia, Bilbao y Barakaldo.
-- [ ] Generar y validar el archivo `.ics`.
-- [ ] Añadir pruebas automáticas.
-- [ ] Publicar con GitHub Pages y configurar actualización automática.
+## Resultado validado para 2027
 
-## Inspección
+El feed oficial contiene 297 eventos. El generador selecciona y deduplica 14 entradas:
 
-Ejecutar localmente:
+- 11 festivos generales de Euskadi.
+- 1 festivo territorial de Bizkaia: San Ignacio de Loyola, 31 de julio.
+- 1 festivo local de Barakaldo: Nuestra Señora del Carmen, 16 de julio.
+- 1 festivo local de Bilbao: Viernes de la Semana Grande, 27 de agosto.
+
+Las pruebas automáticas verifican la deduplicación, el filtrado por ámbito, los días completos y el plegado de líneas UTF-8 de iCalendar.
+
+## Estado del proyecto
+
+- [x] Repositorio y fuente oficial.
+- [x] Inspección del formato real del feed.
+- [x] Generador del calendario.
+- [x] Filtrado de ámbitos y deduplicación.
+- [x] Pruebas automáticas.
+- [x] Generación y validación del calendario 2027 mediante GitHub Actions.
+- [ ] Publicación estable con GitHub Pages y actualización automática.
+
+## Ejecución local
 
 ```bash
+python -m unittest discover -s tests -v
 python scripts/inspect_source.py 2027
+python scripts/build_calendar.py 2027
 ```
 
-O desde GitHub: **Actions → Inspect official calendar source → Run workflow**. El workflow mensual comprueba el calendario del año siguiente.
-
-El informe muestra los campos iCalendar, las ubicaciones detectadas y ejemplos de eventos. Esta inspección es un paso deliberado: evita publicar eventos municipales con un ámbito equivocado.
+El workflow de GitHub Actions ejecuta las pruebas, inspecciona el feed oficial, genera el calendario y conserva los archivos como artefacto de la ejecución.
 
 ## Publicación prevista
 
-Cuando el generador y el filtrado estén verificados, GitHub Pages publicará el calendario en:
+La URL objetivo para Apple Calendar será:
 
 `https://mochilooo.github.io/festivos-bizkaia/festivos-bizkaia.ics`
 
-La URL no estará activa hasta completar el generador y habilitar Pages.
+Todavía no está activa. Se habilitará y verificará GitHub Pages antes de darla como dirección de suscripción.
 
 ## Atribución
 
