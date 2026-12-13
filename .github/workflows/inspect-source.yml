@@ -1,4 +1,4 @@
-name: Inspect official calendar source
+name: Build official Bizkaia holiday calendar
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       year:
-        description: "Year to inspect"
+        description: "Year to build"
         required: true
         default: "2027"
   schedule:
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -25,7 +25,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Inspect official iCalendar feed
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Inspect official source
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             YEAR="${{ inputs.year }}"
@@ -33,9 +35,14 @@ jobs:
             YEAR="$(( $(date +%Y) + 1 ))"
           fi
           python scripts/inspect_source.py "$YEAR" | tee source-report.json
-      - name: Upload inspection report
+      - name: Build deduplicated calendar
+        run: python scripts/build_calendar.py "$YEAR"
+      - name: Upload generated calendar and source report
         uses: actions/upload-artifact@v4
         with:
-          name: official-source-inspection
-          path: source-report.json
+          name: festivos-bizkaia-calendar
+          path: |
+            docs/festivos-bizkaia.ics
+            docs/calendar-report.txt
+            source-report.json
           if-no-files-found: error
