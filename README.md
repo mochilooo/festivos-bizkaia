@@ -41,7 +41,7 @@ Las pruebas automáticas verifican la deduplicación, el filtrado por ámbito, l
 - [x] Filtrado de ámbitos y deduplicación.
 - [x] Pruebas automáticas.
 - [x] Generación y validación del calendario 2027 mediante GitHub Actions.
-- [ ] Publicación estable con GitHub Pages y actualización automática.
+- [x] Workflow de despliegue a GitHub Pages preparado.\n- [ ] Activar GitHub Pages una vez en Settings → Pages → Build and deployment → Source: GitHub Actions.
 
 ## Ejecución local
 
@@ -59,7 +59,7 @@ La URL objetivo para Apple Calendar será:
 
 `https://mochilooo.github.io/festivos-bizkaia/festivos-bizkaia.ics`
 
-Todavía no está activa. Se habilitará y verificará GitHub Pages antes de darla como dirección de suscripción.
+Todavía no está activa porque GitHub Pages aún no está habilitado en la configuración del repositorio. Para activarlo una sola vez: abre Settings → Pages → Build and deployment → Source, selecciona GitHub Actions y guarda. El workflow de despliegue ya está preparado; después verificaremos que la URL pública sirve el archivo iCalendar.
 
 ## Atribución
 
