@@ -40,7 +40,23 @@ class CalendarDeduplicationTests(unittest.TestCase):
         for line in fold_ical_line("SUMMARY:" + "á" * 60).split("\\r\\n"):
             self.assertLessEqual(len(line.encode("utf-8")), 75)
 
-    def test_output_is_all_day(self):
+
+    def test_bizkaia_wide_holiday_is_included(self):
+        items = select_and_deduplicate([
+            event("20270731", "San Ignacio de Loyola", "Bizkaia", "Bizkaia")])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["scopes"], {"Bizkaia"})
+
+    def test_trailing_source_escape_does_not_break_local_matching_or_dedup(self):
+        items = select_and_deduplicate([
+            {"DTSTART": "20270716", "SUMMARY": "Nuestra Señora del Carmen - Barakaldo",
+             "DESCRIPTION": "Municipio: Barakaldo  \\\\\\\\nTerritorio: Bizkaia"},
+            {"DTSTART": "20270716", "SUMMARY": "Nuestra Señora del Carmen",
+             "DESCRIPTION": "Municipio: Barakaldo\\nTerritorio: Bizkaia"},
+        ])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Nuestra Señora del Carmen")
+\n    def test_output_is_all_day(self):
         item = select_and_deduplicate([
             event("20270101", "Año Nuevo", "CAE", "Todos/denak")])[0]
         output = render_calendar(2027, [item])
