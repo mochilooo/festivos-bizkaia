@@ -7,6 +7,8 @@ concurrency:
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
   workflow_dispatch:
     inputs:
       year:
@@ -52,7 +54,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/festivos-bizkaia.ics docs/calendar-report.txt
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update generated calendar [skip ci]"
+            git commit -m "chore: update generated calendar"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
