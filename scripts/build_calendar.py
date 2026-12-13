@@ -21,6 +21,25 @@ TARGETS = {"bilbao": "Bilbao", "bilbo": "Bilbao", "barakaldo": "Barakaldo"}
 UNIVERSAL = {"cae", "eae", "todos/denak", "todos", "denak", "todas"}
 BIZKAIA = {"bizkaia", "vizcaya"}
 
+# Emoji prefixes are visual labels only; official holiday names remain unchanged.
+HOLIDAY_EMOJIS = {
+    "Natividad del Señor": "🎄",
+    "Año Nuevo": "🎆",
+    "Epifanía del Señor": "👑",
+    "Jueves Santo": "🕊️",
+    "Viernes Santo": "✝️",
+    "Lunes de Pascua de Resurrección": "🐣",
+    "Fiesta del Trabajo": "🛠️",
+    "Nuestra Señora del Carmen": "🌊",
+    "San Ignacio de Loyola": "⛪",
+    "Viernes de la Semana Grande": "🎉",
+    "Aniversario Primer Gobierno de Euskadi": "🏛️",
+    "Fiesta Nacional de España": "🇪🇸",
+    "Todos los Santos": "🕯️",
+    "Día de la Constitución Española": "📜",
+    "Inmaculada Concepción": "🕊️"
+}
+
 # Corrections backed by the published official labour-calendar decree where
 # the reusable Open Data Euskadi iCalendar feed is incomplete.
 OFFICIAL_CORRECTIONS = {
@@ -190,7 +209,7 @@ def render_calendar(year: int, items: list[dict[str, object]]) -> str:
             "BEGIN:VEVENT", f'UID:{stable_uid(item)}', f"DTSTAMP:{now}",
             f"DTSTART;VALUE=DATE:{start:%Y%m%d}",
             f"DTEND;VALUE=DATE:{end:%Y%m%d}",
-            f'SUMMARY:{escape_ical(str(item["title"]))}',
+            f'SUMMARY:{escape_ical(HOLIDAY_EMOJIS.get(str(item["title"]), "") + (" " if str(item["title"]) in HOLIDAY_EMOJIS else "") + str(item["title"]))}',
             f'DESCRIPTION:{escape_ical("Ámbito: " + scope_text + ". Fuente: Open Data Euskadi, calendario laboral " + str(event_year) + ".")}',
             f'CATEGORIES:{escape_ical(scope_text)}',
             "TRANSP:TRANSPARENT", "END:VEVENT",
