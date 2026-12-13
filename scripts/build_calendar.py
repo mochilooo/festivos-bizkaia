@@ -5,9 +5,8 @@ from __future__ import annotations
 import hashlib
 import re
 import sys
-import urllib.request
 import unicodedata
-from collections import defaultdict
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -68,10 +67,11 @@ def fold_ical_line(line: str, limit: int = 75) -> str:
 
 def parse_description(value: str) -> dict[str, str]:
     fields: dict[str, str] = {}
-    for line in unescape_ical(value).replace("\\\n", "\n").splitlines():
+    decoded = unescape_ical(value).replace("\\\n", "\n")
+    for line in decoded.splitlines():
         if ":" in line:
             key, val = line.split(":", 1)
-            fields[norm(key)] = val.strip()
+            fields[norm(key)] = val.strip().rstrip("\\").strip()
     return fields
 
 
@@ -87,7 +87,7 @@ def parse_events(payload: str) -> list[dict[str, str]]:
             current = None
         elif current is not None and ":" in line:
             key, value = line.split(":", 1)
-            current.setdefault(key.split(";", 1)[0].upper(), unescape_ical(value))
+            current.setdefault(key.split(";", 1)[0].upper(), value)
     return events
 
 
@@ -95,7 +95,6 @@ def scope_for(event: dict[str, str]) -> set[str]:
     fields = parse_description(event.get("DESCRIPTION", ""))
     municipality = norm(fields.get("municipio", ""))
     territory = norm(fields.get("territorio", ""))
-    result: set[str] = set()
 
     if municipality in UNIVERSAL and territory in UNIVERSAL:
         return {"General (Euskadi)"}
@@ -104,18 +103,111 @@ def scope_for(event: dict[str, str]) -> set[str]:
     if municipality in BIZKAIA and territory in BIZKAIA:
         return {"Bizkaia"}
     if municipality in TARGETS and (territory in BIZKAIA or territory in UNIVERSAL):
-        result.add(TARGETS[municipality])
-    return result
+        return {TARGETS[municipality]}
+    return set()
 
 
 def clean_summary(summary: str, event: dict[str, str]) -> str:
-    fields = parse_description(event.get("DESCRIPTION", ""))
-    municipality = norm(fields.get("municipio", ""))
+    municipality = norm(parse_description(event.get("DESCRIPTION", "")).get("municipio", ""))
     title = summary.strip()
     # Municipality suffixes are redundant with the explicit scope metadata.
-    if " - " in title or " – " in title or " — " in title:
-        prefix, suffix = re.split(r"\\s+[-–—]\\s+", title, maxsplit=1)
-        if norm(suffix) == municipality:
-            title = prefix.strip()
+    parts = re.split(r"\s+[-–—]\s+", title, maxsplit=1)
+    if len(parts) == 2 and norm(parts[1]) == municipality:
+        title = parts[0].strip()
     return title
 
+
+def select_and_deduplicate(events: list[dict[str, str]]) -> list[dict[str, object]]:
+    # One calendar entry per date + normalized holiday name. If the same
+    # celebration applies to multiple included scopes, merge those scopes.
+    grouped: dict[tuple[str, str], dict[str, object]] = {}
+    for event in events:
+        scopes = scope_for(event)
+        if not scopes:
+            continue
+        start = event.get("DTSTART", "")
+        if not re.fullmatch(r"\d{8}", start):
+            raise ValueError(f"Expected all-day DTSTART in YYYYMMDD form, got {start!r}")
+        title = clean_summary(event.get("SUMMARY", "Festivo"), event)
+        key = (start, norm(title))
+        if key not in grouped:
+            grouped[key] = {"date": start, "title": title, "scopes": set()}
+        grouped[key]["scopes"].update(scopes)
+    return sorted(grouped.values(), key=lambda item: (str(item["date"]), norm(str(item["title"]))))
+
+
+def stable_uid(item: dict[str, object]) -> str:
+    raw = f'{item["date"]}|{norm(str(item["title"]))}'
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+    return f"{digest}@festivos-bizkaia"
+
+
+def render_calendar(year: int, items: list[dict[str, object]]) -> str:
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//mochilooo//Festivos Bizkaia//ES",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Festivos Bizkaia, Bilbao y Barakaldo",
+        "X-WR-TIMEZONE:Europe/Madrid",
+    ]
+    for item in items:
+        raw = str(item["date"])
+        start = date(int(raw[:4]), int(raw[4:6]), int(raw[6:]))
+        end = start + timedelta(days=1)
+        scopes = sorted(item["scopes"], key=norm)
+        scope_text = ", ".join(scopes)
+        lines.extend([
+            "BEGIN:VEVENT",
+            f'UID:{stable_uid(item)}',
+            f"DTSTAMP:{now}",
+            f"DTSTART;VALUE=DATE:{start:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{end:%Y%m%d}",
+            f'SUMMARY:{escape_ical(str(item["title"]))}',
+            f'DESCRIPTION:{escape_ical("Ámbito: " + scope_text + ". Fuente: Open Data Euskadi, calendario laboral " + str(year) + ".")}',
+            f'CATEGORIES:{escape_ical(scope_text)}',
+            "TRANSP:TRANSPARENT",
+            "END:VEVENT",
+        ])
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(fold_ical_line(line) for line in lines) + "\r\n"
+
+
+def fetch_source(year: int) -> str:
+    url = BASE_URL.format(year=year)
+    request = urllib.request.Request(url, headers={"User-Agent": "festivos-bizkaia/0.2"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read().decode("utf-8-sig")
+
+
+def build(year: int, payload: str) -> list[dict[str, object]]:
+    events = parse_events(payload)
+    if not events:
+        raise RuntimeError("The official source contains no VEVENT records")
+    selected = select_and_deduplicate(events)
+    if not any("General (Euskadi)" in item["scopes"] for item in selected):
+        raise RuntimeError("No general Euskadi holidays found; refusing to publish")
+    covered = {scope for item in selected for scope in item["scopes"]}
+    missing = {"Bilbao", "Barakaldo"} - covered
+    if missing:
+        raise RuntimeError("Missing official local-holiday coverage for: " + ", ".join(sorted(missing)))
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(render_calendar(year, selected), encoding="utf-8", newline="")
+    REPORT.write_text(
+        f"Year: {year}\nSource events: {len(events)}\nPublished events after deduplication: {len(selected)}\n"
+        f"Scopes: {', '.join(sorted(covered))}\n",
+        encoding="utf-8",
+    )
+    return selected
+
+
+def main() -> None:
+    year = int(sys.argv[1]) if len(sys.argv) > 1 else date.today().year + 1
+    selected = build(year, fetch_source(year))
+    print(f"Built {OUTPUT}: {len(selected)} unique holiday entries")
+
+
+if __name__ == "__main__":
+    main()
