@@ -139,9 +139,11 @@ def select_and_deduplicate(events: list[dict[str, str]]) -> list[dict[str, objec
         scopes = scope_for(event)
         if not scopes:
             continue
-        start = event.get("DTSTART", "")
-        if not re.fullmatch(r"\d{8}", start):
-            raise ValueError(f"Expected all-day DTSTART in YYYYMMDD form, got {start!r}")
+        start_value = event.get("DTSTART", "")
+        match = re.match(r"^(\d{8})", start_value)
+        if not match:
+            raise ValueError(f"Expected DTSTART beginning with YYYYMMDD, got {start_value!r}")
+        start = match.group(1)
         title = clean_summary(event.get("SUMMARY", "Festivo"), event)
         key = (start, norm(title))
         if key not in grouped:
