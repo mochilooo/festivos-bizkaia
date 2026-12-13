@@ -36,7 +36,13 @@ jobs:
           fi
           python scripts/inspect_source.py "$YEAR" | tee source-report.json
       - name: Build deduplicated calendar
-        run: python scripts/build_calendar.py "$YEAR"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            YEAR="${{ inputs.year }}"
+          else
+            YEAR="$(( $(date +%Y) + 1 ))"
+          fi
+          python scripts/build_calendar.py "$YEAR"
       - name: Upload generated calendar and source report
         uses: actions/upload-artifact@v4
         with:
