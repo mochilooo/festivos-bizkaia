@@ -2,8 +2,3 @@ Year: 2026
 Source events: 298
 Published events after deduplication/corrections: 1
 Scopes: General (Euskadi)
-
-Year: 2027
-Source events: 297
-Published events after deduplication/corrections: 15
-Scopes: Barakaldo, Bilbao, Bizkaia, General (Euskadi)
