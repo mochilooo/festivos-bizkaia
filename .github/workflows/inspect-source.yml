@@ -16,7 +16,7 @@ on:
         required: true
         default: "2027"
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "17 6 1,15 * *"
 
 permissions:
   contents: write
