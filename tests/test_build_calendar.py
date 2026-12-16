@@ -1,7 +1,7 @@
 import unittest
 
 from scripts.build_calendar import (
-    fold_ical_line, render_calendar, select_and_deduplicate,
+    fold_ical_line, render_calendar, select_and_deduplicate, validate_items,
 )
 
 
@@ -21,9 +21,9 @@ class CalendarDeduplicationTests(unittest.TestCase):
             event("20270815", "Asunción - Bilbao", "Bilbao", uid="1"),
             event("20270815", "Asunción - Barakaldo", "Barakaldo", uid="2"),
         ])
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["scopes"], {"Bilbao", "Barakaldo"})
-        self.assertEqual(items[0]["title"], "Asunción")
+        self.assertEqual(len(items), 2)
+        self.assertEqual({frozenset(item["scopes"]) for item in items}, {frozenset({"Bilbao"}), frozenset({"Barakaldo"})})
+        self.assertEqual({item["title"] for item in items}, {"Asunción"})
 
     def test_different_holidays_same_day_are_kept(self):
         items = select_and_deduplicate([
@@ -82,6 +82,27 @@ class CalendarDeduplicationTests(unittest.TestCase):
         self.assertIn("DTSTART;VALUE=DATE:20270101", output)
         self.assertIn("DTEND;VALUE=DATE:20270102", output)
         self.assertEqual(output.count("UID:"), 1)
+
+    def test_invalid_calendar_date_is_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_items(2027, [{"date": "20270230", "title": "Festivo", "scopes": {"Bilbao"}}])
+
+    def test_event_outside_requested_year_is_rejected(self):
+        with self.assertRaises(ValueError):
+            validate_items(2027, [{"date": "20261225", "title": "Navidad", "scopes": {"General (Euskadi)"}}])
+
+    def test_local_holiday_cannot_cover_bilbao_and_barakaldo(self):
+        with self.assertRaises(ValueError):
+            validate_items(2027, [{"date": "20270716", "title": "Local", "scopes": {"Bilbao", "Barakaldo"}}])
+
+    def test_duplicate_entries_are_rejected(self):
+        item = {"date": "20270101", "title": "Año Nuevo", "scopes": {"General (Euskadi)"}}
+        with self.assertRaises(ValueError):
+            validate_items(2027, [item, item.copy()])
+
+    def test_emoji_is_included_in_rendered_summary(self):
+        item = {"date": "20270101", "title": "Año Nuevo", "scopes": {"General (Euskadi)"}}
+        self.assertIn("SUMMARY:🎆 Año Nuevo", render_calendar(2027, [item]))
 
 
 if __name__ == "__main__":
