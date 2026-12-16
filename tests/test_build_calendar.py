@@ -83,6 +83,14 @@ class CalendarDeduplicationTests(unittest.TestCase):
         self.assertIn("DTEND;VALUE=DATE:20270102", output)
         self.assertEqual(output.count("UID:"), 1)
 
+    def test_general_holiday_merges_with_matching_local_scope(self):
+        items = select_and_deduplicate([
+            event("20270101", "Año Nuevo", "CAE", "Todos/denak", "1"),
+            event("20270101", "Año Nuevo", "Bilbao", "Bizkaia", "2"),
+        ])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["scopes"], {"General (Euskadi)", "Bilbao"})
+
     def test_invalid_calendar_date_is_rejected(self):
         with self.assertRaises(ValueError):
             validate_items(2027, [{"date": "20270230", "title": "Festivo", "scopes": {"Bilbao"}}])
