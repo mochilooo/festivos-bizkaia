@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import sys
 import unicodedata
@@ -153,7 +154,7 @@ def clean_summary(summary: str, event: dict[str, str]) -> str:
 
 
 def select_and_deduplicate(events: list[dict[str, str]]) -> list[dict[str, object]]:
-    grouped: dict[tuple[str, str], dict[str, object]] = {}
+    grouped: dict[tuple[str, str, tuple[str, ...]], dict[str, object]] = {}
     for event in events:
         scopes = scope_for(event)
         if not scopes:
@@ -164,7 +165,7 @@ def select_and_deduplicate(events: list[dict[str, str]]) -> list[dict[str, objec
             raise ValueError(f"Expected DTSTART beginning with YYYYMMDD, got {start_value!r}")
         start = match.group(1)
         title = clean_summary(event.get("SUMMARY", "Festivo"), event)
-        key = (start, norm(title))
+        key = (start, norm(title), tuple(sorted(scopes, key=norm)))
         if key not in grouped:
             grouped[key] = {"date": start, "title": title, "scopes": set()}
         grouped[key]["scopes"].update(scopes)
@@ -225,6 +226,28 @@ def fetch_source(year: int) -> str:
         return response.read().decode("utf-8-sig")
 
 
+def validate_items(year: int, items: list[dict[str, object]]) -> None:
+    seen: set[tuple[str, str, tuple[str, ...]]] = set()
+    allowed = {"General (Euskadi)", "Bizkaia", "Bilbao", "Barakaldo"}
+    for item in items:
+        raw = str(item.get("date", ""))
+        try:
+            parsed = date(int(raw[:4]), int(raw[4:6]), int(raw[6:8]))
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"Invalid holiday date: {raw!r}") from exc
+        if parsed.year != year:
+            raise ValueError(f"Holiday outside requested year {year}: {raw}")
+        scopes = set(item.get("scopes", set()))
+        if not scopes or not scopes <= allowed:
+            raise ValueError(f"Invalid scopes: {sorted(scopes)}")
+        if {"Bilbao", "Barakaldo"} <= scopes:
+            raise ValueError("A local holiday cannot apply to both Bilbao and Barakaldo")
+        key = (raw, norm(str(item.get("title", ""))), tuple(sorted(scopes, key=norm)))
+        if key in seen:
+            raise ValueError(f"Duplicate holiday entry: {key}")
+        seen.add(key)
+
+
 def build_year(year: int, payload: str) -> list[dict[str, object]]:
     events = parse_events(payload)
     if not events:
@@ -236,6 +259,7 @@ def build_year(year: int, payload: str) -> list[dict[str, object]]:
     # 2026 holiday is explicitly restored from the official calendar above.
     if missing and year != 2026:
         raise RuntimeError(f"Missing official holiday coverage for {year}: " + ", ".join(sorted(missing)))
+    validate_items(year, selected)
     return selected
 
 
@@ -252,9 +276,40 @@ def build(years: list[int], payloads: dict[int, str]) -> list[dict[str, object]]
             f"Scopes: {', '.join(scopes)}"
         )
     all_items.sort(key=lambda item: (str(item["date"]), norm(str(item["title"]))))
+    previous = set()
+    if OUTPUT.exists():
+        previous_events = parse_events(OUTPUT.read_text(encoding="utf-8"))
+        for event in previous_events:
+            match = re.match(r"^(\d{8})", event.get("DTSTART", ""))
+            if match:
+                previous.add((match.group(1), norm(unescape_ical(event.get("SUMMARY", ""))),
+                              norm(unescape_ical(event.get("CATEGORIES", "")))))
+    candidate = render_calendar(years[-1], all_items)
+    current = set()
+    for event in parse_events(candidate):
+        match = re.match(r"^(\d{8})", event.get("DTSTART", ""))
+        if match:
+            current.add((match.group(1), norm(unescape_ical(event.get("SUMMARY", ""))),
+                         norm(unescape_ical(event.get("CATEGORIES", "")))))
+    changes = ["Changes versus previously published calendar:"]
+    changes.extend(f"ADDED: {x}" for x in sorted(current - previous))
+    changes.extend(f"REMOVED: {x}" for x in sorted(previous - current))
+    if not (current - previous or previous - current):
+        changes.append("No changes detected.")
+    report_lines.append("\n".join(changes))
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(render_calendar(years[-1], all_items), encoding="utf-8", newline="")
-    REPORT.write_text("\n\n".join(report_lines) + "\n", encoding="utf-8")
+    temporary = OUTPUT.with_suffix(OUTPUT.suffix + ".tmp")
+    try:
+        temporary.write_text(candidate, encoding="utf-8", newline="")
+        generated_events = parse_events(temporary.read_text(encoding="utf-8"))
+        if len(generated_events) != len(all_items):
+            raise RuntimeError("Generated calendar event count does not match validated input")
+        os.replace(temporary, OUTPUT)
+        REPORT.write_text("\n\n".join(report_lines) + "\n", encoding="utf-8")
+    finally:
+        if temporary.exists():
+            temporary.unlink()
     return all_items
 
 
