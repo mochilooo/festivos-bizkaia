@@ -165,6 +165,14 @@ def select_and_deduplicate(events: list[dict[str, str]]) -> list[dict[str, objec
             raise ValueError(f"Expected DTSTART beginning with YYYYMMDD, got {start_value!r}")
         start = match.group(1)
         title = clean_summary(event.get("SUMMARY", "Festivo"), event)
+        # Merge a general/territorial entry with a matching local entry,
+        # but never merge two different local municipalities.
+        matching = next((value for value in grouped.values()
+                         if value["date"] == start and norm(str(value["title"])) == norm(title)
+                         and ({"General (Euskadi)", "Bizkaia"} & (set(value["scopes"]) | scopes))), None)
+        if matching is not None:
+            matching["scopes"].update(scopes)
+            continue
         key = (start, norm(title), tuple(sorted(scopes, key=norm)))
         if key not in grouped:
             grouped[key] = {"date": start, "title": title, "scopes": set()}
